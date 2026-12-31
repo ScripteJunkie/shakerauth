@@ -1,0 +1,20 @@
+services:
+  shakerauth:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Only this machine can connect. For a proxy on another machine, set SHAKER_BIND=0.0.0.0 in .env.
+      - "${SHAKER_BIND:-127.0.0.1}:8080:8080"
+    environment:
+      # The address people type in the browser. Passkeys are tied to it, so choose one you'll keep.
+      SHAKER_URL: ${SHAKER_URL:-http://localhost:8080}
+      # Your reverse proxy's IP address or range, so Activity shows real visitor addresses.
+      SHAKER_TRUSTED_PROXIES: ${SHAKER_TRUSTED_PROXIES:-}
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  data:

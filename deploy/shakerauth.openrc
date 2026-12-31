@@ -1,0 +1,26 @@
+#!/sbin/openrc-run
+# For Alpine and other systems with OpenRC. Settings are in /etc/shakerauth.env.
+
+name="ShakerAuth"
+description="ShakerAuth sign-in server"
+supervisor=supervise-daemon
+command=/usr/local/bin/shakerauth
+command_user="shakerauth:shakerauth"
+directory=/var/lib/shakerauth
+output_log=/var/log/shakerauth.log
+error_log=/var/log/shakerauth.log
+umask=0077
+respawn_delay=2
+
+depend() {
+	use net
+	after firewall
+}
+
+start_pre() {
+	checkpath -d -m 0700 -o shakerauth:shakerauth /var/lib/shakerauth
+	checkpath -f -m 0600 -o shakerauth:shakerauth /var/log/shakerauth.log
+	set -a
+	. /etc/shakerauth.env
+	set +a
+}

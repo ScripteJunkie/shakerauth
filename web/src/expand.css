@@ -1,0 +1,1188 @@
+/* A widget, opened. Its colors are copied from the widget by expand.ts: --bg, --fg, --hot, --soft and --off. */
+#expand {
+  --tint: color-mix(in srgb, var(--fg) 9%, transparent);
+  --tint2: color-mix(in srgb, var(--fg) 16%, transparent);
+  width: min(620px, calc(100% - 24px));
+  max-width: none;
+  max-height: min(820px, calc(100dvh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-size: 15px;
+  animation: none; /* it grows out of its widget instead */
+}
+#expand[open] {
+  display: flex;
+  flex-direction: column;
+}
+#expand.x-timer,
+#expand.x-moon,
+#expand.x-countdown,
+#expand.x-clock {
+  width: min(480px, calc(100% - 24px));
+}
+#expand::backdrop {
+  background: rgb(8 12 20/0.34);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: opacity 0.24s;
+}
+#expand.closing::backdrop {
+  opacity: 0;
+}
+@starting-style {
+  #expand[open]::backdrop {
+    opacity: 0;
+  }
+}
+#expand .xbg {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 30px;
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 1px #ffffff1f,
+    0 24px 64px -12px #000a;
+}
+#expand.see .xbg {
+  background: var(--side);
+  backdrop-filter: blur(36px) saturate(1.8);
+  -webkit-backdrop-filter: blur(36px) saturate(1.8);
+}
+#expand .xh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 18px 10px 28px;
+  --f: 32px;
+}
+#expand .xh h2 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 20px;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: 0;
+}
+#expand .xm {
+  min-height: 0;
+  padding: 6px 28px 28px;
+  overflow: hidden auto;
+  border-radius: 0 0 30px 30px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tint2) transparent;
+}
+#expand .m {
+  color: var(--soft);
+}
+#expand h2:focus-visible {
+  outline: 0;
+}
+#expand :focus-visible:not(h2) {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+#expand b {
+  font-weight: 600;
+}
+#expand .num {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+#expand h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 26px 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+}
+#expand button:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+#expand .xi {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+#expand .xi .ic {
+  width: 18px;
+  height: 18px;
+}
+#expand .xi:hover,
+#expand .xb:hover {
+  background: var(--tint2);
+}
+#expand .xb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 18px;
+  background: var(--tint);
+  font-weight: 500;
+  white-space: nowrap;
+}
+#expand .xb .ic {
+  width: 16px;
+  height: 16px;
+}
+#expand .xb.main {
+  background: var(--fg);
+  color: var(--on, var(--bg));
+}
+#expand .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 0;
+}
+#expand .xbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 22px 0 12px;
+}
+#expand .xbar > b {
+  flex: 1;
+}
+#expand .xseg {
+  display: flex;
+  margin-right: 10px;
+  padding: 3px;
+  border-radius: 18px;
+  background: var(--tint);
+}
+#expand .xseg button {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 15px;
+  font-weight: 500;
+}
+#expand .xseg [aria-pressed='true'] {
+  background: var(--tint2);
+}
+#expand .facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+}
+#expand .facts:first-child {
+  margin-top: 4px;
+}
+#expand .facts.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+#expand .fact {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 13px 15px;
+  border-radius: 18px;
+  background: var(--tint);
+  font-size: 13px;
+}
+#expand .fact b {
+  margin-top: 2px;
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+#expand .fact b small {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 0.7;
+}
+#expand .bar {
+  display: block;
+  height: 7px;
+  margin-top: 8px;
+  border-radius: 4px;
+  background: var(--off);
+  overflow: hidden;
+}
+#expand .bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--hot);
+}
+#expand .current {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+#expand .current .num {
+  font-size: 84px;
+  line-height: 1;
+}
+#expand .current > span {
+  display: grid;
+  gap: 1px;
+}
+#expand .current > span > b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+#expand .ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+#expand .ends span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#expand .tip {
+  position: absolute;
+  z-index: 2;
+  bottom: 100%;
+  left: 50%;
+  padding: 4px 9px;
+  border-radius: 9px;
+  background: var(--fg);
+  color: var(--on, var(--bg));
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* notes */
+#expand.x-note {
+  width: min(680px, calc(100% - 24px));
+}
+#expand #xtext {
+  display: block;
+  width: 100%;
+  height: min(480px, 60dvh);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.5;
+  resize: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tint2) transparent;
+}
+#expand #xtext:focus-visible {
+  outline: 0;
+}
+#expand ::placeholder {
+  color: inherit;
+  opacity: 0.55;
+}
+#expand.s-serif #xtext {
+  font-family: Newsreader, serif;
+  font-size: 22px;
+  font-weight: 450;
+  line-height: 1.42;
+}
+#expand .item,
+#expand .new {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  border-bottom: 1px solid var(--tint2);
+}
+#expand .new {
+  border: 0;
+}
+#expand .item input,
+#expand .new input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 500;
+}
+#expand :is(.item, .new) input:focus-visible {
+  outline: 0;
+}
+#expand .tick,
+#expand .plus {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+}
+#expand .tick {
+  position: relative;
+  border: 2.5px solid var(--fg);
+}
+#expand .tick::after {
+  /* easier to hit */
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+#expand .plus .ic {
+  width: 20px;
+  height: 20px;
+  opacity: 0.7;
+}
+#expand .item.done .tick {
+  background: var(--fg);
+}
+#expand .tick .ic {
+  width: 16px;
+  height: 16px;
+  stroke: var(--on, var(--bg));
+  stroke-width: 4;
+}
+#expand .item.done input {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+#expand .item .xi {
+  opacity: 0.55;
+}
+#expand .item .xi:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+#expand .item .grab {
+  cursor: grab;
+  touch-action: none;
+}
+#expand .item.moving {
+  background: var(--tint);
+}
+@media (hover: hover) {
+  #expand .item:not(:hover, :focus-within) .xi {
+    opacity: 0;
+  }
+}
+
+/* tracker */
+#expand .count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+#expand .count label {
+  display: grid;
+  justify-items: center;
+  width: 250px;
+  min-width: 0;
+}
+#expand #xcount {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+#expand #xcount::-webkit-inner-spin-button {
+  display: none;
+}
+#expand #xcount:focus-visible {
+  outline: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+}
+#expand .round {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+#expand .round:hover {
+  background: var(--tint2);
+}
+#expand #xmore {
+  background: var(--hot);
+  color: var(--on, var(--bg));
+}
+#expand .round .ic {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.4;
+}
+#expand .chart {
+  position: relative;
+  display: flex;
+  height: 176px;
+  margin-top: 26px;
+  padding-right: 26px;
+}
+#expand .chart button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+}
+#expand .chart button:disabled {
+  opacity: 1;
+}
+#expand .chart .col {
+  flex: 1;
+  width: min(34px, calc(100% - 2px));
+  display: flex;
+  align-items: flex-end;
+  border-radius: 6px;
+}
+#expand .chart.month .col {
+  width: calc(100% - 2px);
+}
+#expand .chart .col i {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--hot) 58%, transparent);
+}
+#expand .chart .met .col i {
+  background: var(--hot);
+}
+#expand .chart button:disabled .col i {
+  opacity: 0;
+}
+#expand .chart button:hover .col {
+  background: var(--tint);
+}
+#expand .chart [aria-pressed='true'] .col {
+  background: var(--tint2);
+}
+#expand .chart small {
+  height: 18px;
+  font-size: 12.5px;
+  color: var(--soft);
+}
+#expand .chart .now small,
+#expand .chart [aria-pressed='true'] small {
+  font-weight: 700;
+  color: var(--fg);
+}
+#expand .chart .tip {
+  display: none;
+}
+#expand .chart button:is(:hover, :focus-visible) .tip {
+  display: block;
+}
+#expand .chart button:first-of-type .tip {
+  left: 0;
+  transform: none;
+}
+#expand .chart button:last-of-type .tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+#expand .chart .goal {
+  position: absolute;
+  inset: auto 26px 0 0;
+  z-index: 1;
+  height: 0;
+  border-top: 1px dashed var(--soft);
+  pointer-events: none;
+}
+#expand .chart .goal span {
+  position: absolute;
+  top: -10px;
+  left: calc(100% + 6px);
+  font-size: 12.5px;
+  font-style: normal;
+  color: var(--soft);
+}
+/* weather */
+#expand .hours {
+  margin: 0 -28px;
+  padding: 0 14px 4px;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tint2) transparent;
+}
+#expand .strip {
+  position: relative;
+}
+#expand .hrow {
+  display: flex;
+}
+#expand .hrow > * {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#expand .hrow .ic {
+  width: 22px;
+  height: 22px;
+  margin: 8px 0 2px;
+}
+#expand .temps {
+  height: 74px;
+}
+#expand .temps b {
+  position: relative;
+  align-self: start;
+  font-size: 14px;
+}
+#expand .strip .line {
+  position: absolute;
+  top: 78px;
+  left: 0;
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+#expand .wet {
+  align-items: end;
+}
+#expand .wet > * {
+  align-content: end;
+  height: 58px;
+}
+#expand .wet i {
+  width: 22px;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--fg) 45%, transparent);
+}
+#expand .wet small {
+  height: 18px;
+  font-size: 12px;
+}
+#expand .legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+#expand .legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--fg) 45%, transparent);
+}
+#expand .ten > div {
+  display: grid;
+  grid-template-columns: 56px 26px 40px 34px 1fr 34px;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+}
+#expand .ten > div > b:last-child {
+  text-align: right;
+}
+#expand .ten .ic {
+  width: 21px;
+  height: 21px;
+  display: block;
+}
+#expand .wetday {
+  font-size: 13px;
+}
+#expand .range {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--off);
+}
+#expand .range i {
+  position: absolute;
+  inset-block: 0;
+  border-radius: inherit;
+  background: var(--hot);
+}
+#expand .sunbar {
+  position: relative;
+  height: 40px;
+  border-radius: 14px;
+}
+#expand .sunbar i {
+  position: absolute;
+  inset-block: -5px;
+  width: 9px;
+  margin-left: -4px;
+  border: 2px solid #101013;
+  border-radius: 6px;
+  background: #fff;
+}
+#expand .ends .ic {
+  width: 18px;
+  height: 18px;
+}
+#expand .from {
+  margin: 18px 0 0;
+  font-size: 13px;
+}
+#expand .from a {
+  color: inherit;
+}
+
+/* calendar */
+#expand.x-calendar .xbar {
+  margin-top: 0;
+}
+#expand.x-calendar .xbar .num {
+  font-size: 27px;
+}
+#expand.x-calendar .xbar .num .m {
+  font-weight: 500;
+}
+#expand.x-calendar.s-serif .num {
+  font-family: Newsreader, serif;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+#expand .cal {
+  display: grid;
+  grid-template-columns: 34px repeat(7, minmax(0, 1fr));
+  place-items: center;
+  row-gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+#expand .cal small {
+  font-size: 12.5px;
+}
+#expand .cal .wk {
+  opacity: 0.7;
+}
+#expand .cal button {
+  width: 46px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+}
+#expand .cal button:hover {
+  background: var(--tint);
+}
+#expand .cal .other {
+  opacity: 0.4;
+}
+#expand .cal [aria-pressed='true'] {
+  background: var(--tint2);
+}
+#expand .cal .today {
+  background: var(--hot);
+  color: var(--on, var(--bg));
+  font-weight: 700;
+}
+#expand .cal .today[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--on, var(--bg)),
+    0 0 0 4px var(--hot);
+}
+
+/* timer */
+#expand .big {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(270px, 68vw);
+  aspect-ratio: 1;
+  margin: 4px auto 24px;
+}
+#expand .big svg {
+  position: absolute;
+  inset: 0;
+}
+#expand .arc {
+  fill: none;
+  stroke: var(--hot);
+  stroke-linecap: round;
+}
+#expand .arc.rest {
+  stroke: var(--fg);
+  opacity: 0.15;
+}
+#expand .big .num {
+  font-size: 66px;
+}
+#expand.x-timer .go {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+#expand.x-timer .go .xb {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+}
+#expand.x-timer .go .main {
+  min-width: 124px;
+}
+#expand.x-timer .go .main .ic {
+  fill: currentColor;
+}
+#expand .presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 24px;
+}
+#expand .presets button {
+  height: 42px;
+  border-radius: 14px;
+  background: var(--tint);
+  font-weight: 500;
+  text-align: center;
+}
+#expand .presets button:hover {
+  background: var(--tint2);
+}
+#expand .presets [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--hot);
+}
+
+/* clock */
+#expand .cities > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--tint2);
+}
+#expand .cities > div > span:nth-of-type(2) {
+  flex: 1;
+}
+#expand .cities .m {
+  display: block;
+  font-size: 13px;
+}
+#expand .cities .num {
+  font-size: 27px;
+}
+#expand .orb {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #232a55;
+  color: #cfd6ff;
+}
+#expand .orb.light {
+  background: #ffd84a;
+  color: #4a3600;
+}
+#expand .orb .ic {
+  width: 19px;
+  height: 19px;
+}
+#expand .later {
+  margin: 18px 0 6px;
+}
+#expand .later label {
+  flex: 1;
+}
+#expand #xlater {
+  width: 100%;
+  accent-color: var(--hot);
+}
+#expand.x-moon .xm {
+  height: min(700px, calc(100dvh - 110px));
+}
+#expand.x-moon .xseg {
+  display: flex;
+  margin: 0 0 18px;
+}
+#expand.x-moon .xseg button {
+  flex: 1;
+  text-align: center;
+}
+#expand .lunar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 14px;
+}
+#expand .lunar .disc {
+  flex: none;
+  width: 138px;
+}
+#expand .lunar .num {
+  display: block;
+  font-size: 25px;
+  line-height: 1.15;
+}
+#expand .lunar .m {
+  display: block;
+}
+#expand .lunes {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  place-items: center;
+  margin-bottom: 16px;
+}
+#expand .lunes button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 5px 0 3px;
+  border-radius: 12px;
+}
+#expand .lunes button:hover {
+  background: var(--tint);
+}
+#expand .lunes [aria-pressed='true'] {
+  background: var(--tint2);
+}
+#expand .lunes .luna {
+  width: 25px;
+}
+#expand .lunes small {
+  font-size: 12px;
+  line-height: 1.2;
+}
+#expand .lunes .other {
+  opacity: 0.35;
+}
+#expand .lunes .now small {
+  color: var(--hot);
+  font-weight: 700;
+}
+#expand .facts.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+#expand.x-moon .fact {
+  padding: 10px 11px;
+}
+#expand.x-moon .fact b {
+  font-size: 16px;
+}
+#expand .space {
+  overflow: hidden;
+  border-radius: 18px;
+  color: #e6e8ff;
+  background: linear-gradient(160deg, #14152b, #05050b 70%);
+}
+#expand .lines .pl {
+  flex: none;
+  width: 32px;
+}
+#expand .lines .p-saturn {
+  width: 20px;
+  margin: 6px;
+}
+#expand .lines .off .pl {
+  opacity: 0.45;
+}
+#expand .first {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 320px;
+  color: #fff;
+  background: #000;
+}
+#expand .first .skyart {
+  position: absolute;
+  inset: 0;
+}
+#expand .first .skyart:not(.wide) {
+  background-position: 50% 82%;
+}
+#expand .first .skyart::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, #000000d9 78%);
+}
+#expand .first > div:last-child {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 18px 20px;
+}
+#expand .first .num {
+  font-size: 24px;
+  line-height: 1.15;
+}
+#expand .first .m {
+  color: #ffffffd1;
+}
+#expand .from {
+  margin-bottom: 12px;
+}
+#expand .from b {
+  flex: 1;
+  min-width: 0;
+}
+#expand .unseen-here .skyart {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+#expand .skylist .skyart {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+}
+#expand .skylist > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--tint);
+}
+#expand .skylist > div > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+#expand .skylist > div > span:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+#expand .skylist .m {
+  display: block;
+  font-size: 13px;
+}
+#expand .bar.tall {
+  height: 26px;
+  border-radius: 9px;
+}
+#expand .bar .dither {
+  width: 100%;
+  height: 100%;
+}
+/* as high as a forecast usually is, so it doesn't jump when one arrives */
+#expand.x-weather .xm {
+  min-height: min(700px, calc(100dvh - 120px));
+}
+#expand .later {
+  min-height: 34px;
+}
+
+/* apps */
+#expand .lines > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  border-bottom: 1px solid var(--tint);
+  --f: 26px;
+}
+#expand .lines > div:last-child {
+  border: 0;
+}
+#expand .lines b {
+  flex: 1;
+  min-width: 0;
+}
+#expand .lines .cut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#expand .lines > div > .m {
+  min-width: 66px;
+  max-width: 45%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#expand .lines .bar {
+  width: 26%;
+  margin: 0;
+}
+#expand .lines .bad.m {
+  color: #ff7a70;
+  font-weight: 600;
+}
+#expand .led {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2ee56b;
+}
+#expand .led.bad {
+  background: #ff4538;
+}
+#expand .led.idle {
+  background: var(--off);
+}
+#expand .face {
+  box-shadow: none;
+}
+#expand .spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 22px;
+}
+#expand .spark i {
+  width: 5px;
+  border-radius: 2px 2px 0 0;
+  background: #2ee56b;
+}
+#expand .spark .bad {
+  background: #ff4538;
+}
+#expand.x-status .facts + .lines {
+  margin-top: 16px;
+}
+#expand .series {
+  position: relative;
+  height: 130px;
+  border-bottom: 1px solid var(--tint2);
+}
+#expand .series svg {
+  width: 100%;
+  height: 100%;
+}
+#expand .series .line {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+#expand .series .under {
+  fill: var(--hot);
+  opacity: 0.16;
+}
+#expand .series > small {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  font-size: 12px;
+}
+#expand .cross {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--soft);
+  pointer-events: none;
+}
+#expand .cross::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--y) - 5px);
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--on, var(--bg));
+  border-radius: 50%;
+  background: var(--hot);
+}
+
+@media (max-width: 600px) {
+  /* a sheet from the bottom of the screen */
+  #expand[open] {
+    width: 100%;
+    max-height: calc(100dvh - 64px);
+    margin: auto 0 0;
+  }
+  #expand .xbg {
+    border-radius: 30px 30px 0 0;
+    box-shadow: inset 0 1px 0 #ffffff1f;
+  }
+  /* a phone's toolbar takes its color from the page */
+  .pin:has(#expand[open]) {
+    background: var(--end);
+  }
+  #expand.see .xbg {
+    background: var(--panel);
+  }
+  #expand .xm {
+    border-radius: 0;
+  }
+  #expand .xh {
+    padding: 14px 12px 8px 20px;
+  }
+  #expand .xm {
+    padding: 4px 20px 22px;
+  }
+  #expand .hours {
+    margin: 0 -20px;
+    padding-inline: 6px;
+  }
+  #expand .current .num {
+    font-size: 68px;
+  }
+  #expand .current {
+    gap: 14px;
+  }
+  #expand .facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  #expand .fact {
+    padding: 11px 12px;
+  }
+  #expand .fact b {
+    font-size: 18px;
+  }
+  #expand .xseg {
+    margin-right: 4px;
+  }
+  #expand .xseg button {
+    padding: 0 11px;
+  }
+  #expand .xbar > b {
+    font-size: 13.5px;
+  }
+  #expand .ten > div {
+    gap: 7px;
+  }
+  #expand .count {
+    gap: 6px;
+  }
+  #expand.x-calendar .xbar .num {
+    font-size: 21px;
+    white-space: nowrap;
+  }
+  #expand .facts.four {
+    grid-template-columns: 1fr 1fr;
+  }
+  #expand .cal {
+    grid-template-columns: 26px repeat(7, minmax(0, 1fr));
+  }
+  #expand .presets button {
+    font-size: 14px;
+  }
+}

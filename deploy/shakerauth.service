@@ -1,0 +1,22 @@
+[Unit]
+Description=ShakerAuth sign-in server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=shakerauth
+Group=shakerauth
+EnvironmentFile=/etc/shakerauth.env
+ExecStart=/usr/local/bin/shakerauth
+Restart=on-failure
+RestartSec=2
+StateDirectory=shakerauth
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

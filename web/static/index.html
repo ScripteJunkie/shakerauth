@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShakerAuth</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="wall"><div class="view"><div class="pic"></div></div></div>
+<div id="root"></div>
+<div id="over" hidden></div>
+<div id="menu" class="pop" popover></div>
+<div id="ctx" class="pop" popover="manual"></div>
+<div id="sub" class="pop" popover="manual"></div>
+<dialog id="folder" class="pop" aria-label="Folder"></dialog>
+<dialog id="palette" class="pop" aria-label="Search"></dialog>
+<dialog id="dialog" class="pop"></dialog>
+<dialog id="reauth" aria-label="Sign in"></dialog>
+<div id="toast" role="status" popover="manual"></div>
+<noscript>ShakerAuth needs JavaScript to sign you in.</noscript>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

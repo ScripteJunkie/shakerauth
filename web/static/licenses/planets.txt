@@ -1,0 +1,4 @@
+The planets (planets/*.webp) are drawn from the maps by Solar System Scope (INOVE), https://www.solarsystemscope.com/textures/
+Those are licensed under Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: wrapped onto globes, relit, and recolored a little.
+So are sky/mercury.webp and the Earth in sky/march, june, september and december.webp.

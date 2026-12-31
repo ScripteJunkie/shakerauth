@@ -1,0 +1,14 @@
+The moon (moon.jpg) is drawn from the CGI Moon Kit by NASA's Scientific Visualization Studio, https://svs.gsfc.nasa.gov/4720/
+Eclipse dates are from Fred Espenak, NASA's GSFC, https://eclipse.gsfc.nasa.gov/
+Planet positions use the elements by E. M. Standish, JPL/Caltech, https://ssd.jpl.nasa.gov/planets/approx_pos.html
+The moon's slopes (moon-slopes.webp) are from the same kit.
+Pictures of events in the sky (sky/*.webp) are from https://images.nasa.gov, cropped and brightened a little:
+  solar-total: AFRC2017-0233-007, NASA/Carla Thomas
+  solar-partial: NHQ202106100012, NASA/Bill Ingalls
+  lunar-total, lunar-partial: GRC-2025-C-01612 and GRC-2025-C-01615, NASA/Jordan Cochran
+  full: iss064e048264, NASA
+  meteor-1, meteor-2, meteor-3: NHQ202108110001, NHQ202508030001 and NHQ202108100009, NASA/Bill Ingalls
+  mars: GSFC_20171208_Archive_e000332, NASA, ESA, the Hubble Heritage Team (STScI/AURA), J. Bell (ASU), and M. Wolff (Space Science Institute)
+  jupiter, saturn: PIA04866 and PIA06193, NASA/JPL/Space Science Institute
+  venus: PIA23791, NASA/JPL-Caltech
+solar-annular is a drawing. The others are listed in planets.txt.

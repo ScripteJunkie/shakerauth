@@ -1,0 +1,20 @@
+{
+  "name": "shakerauth-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit && prettier --check src art",
+    "format": "prettier --write src art"
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "printWidth": 160,
+    "arrowParens": "avoid",
+    "embeddedLanguageFormatting": "off"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}

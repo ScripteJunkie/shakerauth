@@ -1,0 +1,824 @@
+/* Pages on the wallpaper: the launcher and sign-in */
+#wall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #1b2430;
+}
+#wall .view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+#wall .pic {
+  position: absolute;
+  inset: calc(var(--blur, 0px) * -2);
+  background: var(--img) center/cover;
+  filter: blur(var(--blur, 0px));
+}
+/* an animated wallpaper, over its still image */
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#wall .view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 35%, rgb(8 12 20 / var(--shade, 0.3))), rgb(8 12 20 / var(--dim, 0.25));
+}
+
+/* launcher */
+#home {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.hbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 28px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  pointer-events: none; /* what scrolls under it can still be clicked */
+}
+.hbar .avbtn {
+  pointer-events: auto;
+}
+.mid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1vh 24px 28px;
+}
+/* These sit straight on the photo, so they stay white in both themes. */
+.when {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  margin-bottom: 24px;
+}
+.when.above {
+  flex-direction: column-reverse;
+}
+#when {
+  max-width: 100%;
+}
+.clock,
+.date {
+  color: #fff;
+}
+.clock {
+  --fs: calc(84px * var(--cs, 1));
+  max-width: 100%;
+  font-family: var(--cf, inherit), Allo, serif;
+  font-size: min(var(--fs), 32vw);
+  font-weight: var(--cw, 500);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variation-settings:
+    'ROND' var(--cr, 90),
+    'opsz' 72;
+  font-variant-numeric: tabular-nums;
+  color: var(--cc, #fff);
+  white-space: nowrap;
+  filter: drop-shadow(0 2px 9px #0005);
+}
+.clock.k-outline {
+  color: transparent;
+  -webkit-text-stroke: 0.024em var(--cc, #fff);
+}
+/* See glass() in homeclock.ts. */
+.clock.k-glass {
+  position: relative;
+  color: transparent;
+  filter: none; /* it would hide the wallpaper from the blur */
+  text-shadow: none;
+}
+.pane {
+  display: block;
+  background: color-mix(in srgb, var(--cc, #fff) 36%, transparent);
+  backdrop-filter: blur(0.075em) saturate(1.45);
+  -webkit-backdrop-filter: blur(0.075em) saturate(1.45);
+}
+.clock .shine {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1em;
+  height: 1em;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.shine text {
+  font-size: 100px;
+  letter-spacing: -0.03em; /* what it inherits is in pixels */
+}
+.shine .cut {
+  font-size: inherit;
+}
+.clock.k-dots {
+  display: block;
+  padding-block: 0.1em;
+}
+.clock svg {
+  display: block;
+  height: 0.88em;
+  max-width: 100%;
+  fill: var(--cc, #fff);
+}
+.date {
+  margin: 8px 0;
+  font-size: 17px;
+  font-weight: 500;
+  text-shadow: 0 1px 8px #0008;
+}
+.when.auto .date {
+  color: var(--auto, #fff);
+}
+.hsearch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(520px, 100%);
+  height: 52px;
+  border-radius: 16px;
+  padding: 0 18px 0 20px;
+  font-size: 16px;
+  color: var(--mut);
+}
+/* the one that opened takes its place */
+body:has(#palette[open]) .hsearch {
+  opacity: 0;
+}
+.hsearch:hover {
+  background: var(--glassh);
+}
+.launch {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-auto-rows: 80px;
+  grid-auto-flow: dense; /* apps fill in beside widgets */
+  gap: 12px;
+  width: min(1080px, 100%);
+  position: relative; /* tiles are measured from here while one is dragged */
+}
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 14px;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  --f: 52px;
+}
+.tile.glass:hover {
+  background: var(--glassh);
+}
+.lbl {
+  min-width: 0;
+}
+.lbl small {
+  display: block;
+  color: var(--mut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.launch.icons {
+  /* Columns are as wide as an icon, so widgets line up with the icons' edges. */
+  --name: 30px;
+  grid-template-columns: repeat(auto-fit, var(--sz, 80px));
+  grid-auto-rows: calc(var(--sz, 80px) + var(--name));
+  justify-content: center;
+  gap: 22px 52px;
+  width: min(1000px, 100%);
+}
+/* On the launcher every tile has its own place. */
+.launch.placed {
+  grid-template-columns: repeat(var(--cols), calc((100% - (var(--fit) - 1) * 12px) / var(--fit)));
+  justify-content: center;
+}
+.launch.icons.placed {
+  grid-template-columns: repeat(var(--cols), var(--sz, 80px));
+}
+.icons .tile {
+  flex-direction: column;
+  gap: 9px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  color: #fff;
+  text-shadow:
+    0 1px 3px #000c,
+    0 0 10px #0009;
+  --f: var(--sz, 80px);
+}
+.icons .face {
+  box-shadow:
+    0 10px 26px #0000004d,
+    0 2px 5px #0003;
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    scale 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    box-shadow 0.22s;
+}
+@media (hover: hover) {
+  #home .icons .tile:hover > .face {
+    transform: scale(1.04);
+  }
+}
+.launch .tile:active > .face {
+  filter: brightness(0.8);
+}
+/* The ring goes around the icon, not its name. */
+.icons .tile:focus-visible {
+  outline: 0;
+}
+.icons .tile:focus-visible > :is(.face, .wbox) {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fffc;
+}
+/* Without names, rows are as far apart as columns, which keeps widgets square. */
+.nameless .launch.icons {
+  --name: 0px;
+  row-gap: 52px;
+}
+.nameless .icons .lbl {
+  position: absolute;
+  width: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+.icons .lbl {
+  width: calc(100% + 44px);
+  margin: 0 -22px;
+  line-height: 21px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: none;
+}
+.icons .lbl small {
+  display: none;
+}
+/* a folder's tile, and the folder */
+.face.fold {
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: calc(var(--f) * 0.07);
+  padding: calc(var(--f) * 0.13);
+  background: #ffffff4d;
+  box-shadow:
+    inset 0 0 0 1px #ffffff40,
+    inset 0 1px 0 #ffffff59;
+}
+.glass .face.fold {
+  background: rgb(120 126 150/0.24);
+}
+.icons .face.fold {
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+}
+.fold .face,
+.icons .fold .face {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  box-shadow: none;
+  transform: none;
+}
+#folder {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  overflow: visible;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  --sz: 72px;
+}
+#folder[open] {
+  display: flex;
+  flex-direction: column;
+  animation: none; /* it grows out of its tile instead */
+}
+.fbg {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 30px;
+  background: var(--side);
+  backdrop-filter: blur(36px) saturate(1.8);
+  -webkit-backdrop-filter: blur(36px) saturate(1.8);
+  box-shadow: var(--shadow);
+}
+#folder::backdrop {
+  background: rgb(8 12 20/0.34);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: opacity 0.24s;
+}
+#folder.closing::backdrop {
+  opacity: 0;
+}
+@starting-style {
+  #folder[open]::backdrop {
+    opacity: 0;
+  }
+}
+.fold.lifted {
+  opacity: 0;
+}
+#folder .face {
+  transform-origin: 0 0;
+}
+.fh {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px 0 16px;
+}
+#fname {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: none;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+}
+#fname:hover {
+  background: var(--hover);
+}
+#fname:focus {
+  background: var(--lift);
+  border-color: var(--line2);
+}
+#folder .launch {
+  margin: 0;
+  width: 100%;
+  padding: 24px 40px 26px;
+  grid-template-columns: repeat(auto-fill, var(--sz));
+  justify-content: space-between;
+  gap: 20px 40px;
+  min-height: 0;
+  overflow: hidden auto;
+  outline: 0;
+}
+#folder.moving .launch {
+  overflow: visible;
+}
+#folder .tile {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+/* widgets */
+.unseen {
+  position: absolute;
+  clip-path: inset(50%);
+}
+/* dragging */
+.launch .tile {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.dragging,
+.dragging * {
+  cursor: grabbing !important;
+}
+.tile.held {
+  opacity: 0.25;
+}
+/* where it will land */
+.free .tile.held {
+  opacity: 1;
+  background: #ffffff2b;
+  box-shadow:
+    inset 0 0 0 2px #fffffff0,
+    0 2px 14px #0000004d;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.free .tile.held > * {
+  visibility: hidden;
+}
+.free .tile.held.widget {
+  border-radius: 28px;
+}
+/* with a label underneath, only the square above it */
+.free.icons .tile.held {
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.free.icons .tile.held > :is(.face, .wbox) {
+  visibility: visible;
+  background: #ffffff2b;
+  box-shadow:
+    inset 0 0 0 2px #fffffff0,
+    0 2px 14px #0000004d;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.free.icons .tile.held > :is(.face, .wbox) * {
+  visibility: hidden;
+}
+.free.icons .tile.held:hover > .face {
+  transform: none !important;
+}
+.tile .face {
+  transition:
+    transform 0.12s,
+    scale 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    box-shadow 0.22s;
+}
+.tile.into .face {
+  /* the start of a folder around it */
+  scale: 0.72;
+  box-shadow: 0 0 0 calc(var(--f) * 0.24) #ffffff73;
+}
+.tile.into .face.fold {
+  scale: 1.14;
+  box-shadow: 0 0 0 4px #ffffff73;
+}
+.tile.into .face .face,
+.tile.glass.into .face {
+  scale: none;
+  box-shadow: none;
+}
+.tile.glass.into {
+  background: var(--glassh);
+  outline: 3px solid #fff;
+}
+#ghost {
+  position: fixed;
+  inset: 0 auto auto 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: var(--ink);
+  pointer-events: none;
+  animation: none;
+}
+#ghost {
+  transform-origin: 0 0;
+}
+#ghost .tile {
+  width: 100%;
+  height: 100%;
+  scale: 1.05;
+  transform-origin: var(--ox) var(--oy);
+  transition:
+    scale 0.16s,
+    opacity 0.16s;
+}
+/* smaller over the tile it would join, so that tile can be seen */
+#ghost.joins .tile {
+  scale: 0.62;
+  opacity: 0.95;
+}
+#ghost.landing .tile {
+  scale: 1;
+}
+#ghost .tile.glass {
+  background: var(--glassh);
+  box-shadow: var(--shadow);
+}
+.nothing {
+  margin-top: 26px;
+  max-width: 420px;
+  border-radius: 20px;
+  padding: 32px;
+  text-align: center;
+}
+.nothing h2 {
+  font-size: 19px;
+  margin-bottom: 4px;
+}
+.nothing .acts {
+  justify-content: center;
+  margin-top: 18px;
+}
+
+/* sign-in */
+:root {
+  --gatefield: #ffffffb8;
+}
+[data-theme='dark'] {
+  --gatefield: #ffffff14;
+}
+#gate {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  /* room for the icon, which sits half above the card */
+  padding: 60px 24px 24px;
+}
+#gate .card {
+  width: min(400px, 100%);
+  padding: 0 32px 32px;
+  border-radius: 24px;
+  --field: var(--gatefield);
+  --f: 76px;
+}
+#gate .mark,
+#gate .card > .face {
+  display: grid;
+  width: 76px;
+  height: 76px;
+  margin: -38px auto 0;
+  filter: drop-shadow(0 8px 18px #0000003d);
+}
+#gate h1 {
+  margin: 18px 0 24px;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#gate h1:has(+ .lead) {
+  margin-bottom: 6px;
+}
+#gate .lead {
+  color: var(--mut);
+  margin-bottom: 24px;
+  text-align: center;
+  text-wrap: balance;
+}
+#gate .in,
+#gate .btn {
+  height: 44px;
+  font-size: 15px;
+}
+#gate .btn {
+  width: 100%;
+}
+#gate .btn + .btn {
+  margin-top: 10px;
+}
+#gate .or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  color: var(--mut);
+}
+#gate .or::before,
+#gate .or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line2);
+}
+#gate .alt {
+  text-align: center;
+  margin-top: 18px;
+}
+#gate .qr {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+#gate .qr img {
+  width: 168px;
+  height: 168px;
+}
+#gate .qr code {
+  display: block;
+  max-width: 170px;
+}
+
+/* opening an app */
+#wall.arrive .pic {
+  animation: arrive 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes arrive {
+  from {
+    transform: scale(1.14);
+    filter: blur(22px);
+  }
+}
+#fly {
+  position: fixed;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #171a21;
+  overflow: hidden;
+}
+#fly.own {
+  color: #fff;
+}
+#fly img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+#fly img.full {
+  border-radius: 22px;
+  object-fit: cover;
+}
+#fly .ic {
+  width: 88px;
+  height: 88px;
+}
+#fly p {
+  position: absolute;
+  top: calc(50% + 78px);
+  font-size: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .hbar {
+    padding: 14px 16px;
+  }
+  .clock {
+    --fs: calc(64px * var(--cs, 1));
+  }
+  /* Four across, from edge to edge. */
+  .launch.icons {
+    --gap: 26px;
+    --sz: calc((100vw - 32px - 3 * var(--gap)) / 4);
+    --name: 27px;
+    grid-template-columns: repeat(4, var(--sz));
+    justify-content: space-between;
+    gap: 14px var(--gap);
+    width: 100%;
+  }
+  .nameless .launch.icons {
+    --name: 0px;
+    row-gap: var(--gap);
+  }
+  .icons .tile {
+    gap: 6px;
+    font-size: 12.5px;
+  }
+  .icons .lbl {
+    width: calc(100% + 24px);
+    margin: 0 -12px;
+  }
+  .launch:not(.icons),
+  .launch.placed:not(.icons) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .launch.icons.placed {
+    justify-content: space-between;
+  }
+  .launch:not(.icons) .tile:not(.widget) {
+    grid-column: span 2;
+  }
+  #folder .launch {
+    padding: 20px 24px 22px;
+    gap: 16px 24px;
+    --sz: calc((100vw - 158px) / 4);
+  }
+  .mid {
+    padding: 0 14px 20px;
+  }
+  #gate {
+    padding: 52px 14px 14px;
+  }
+  #gate .card {
+    padding: 0 22px 26px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #wall.arrive .pic {
+    animation: none;
+  }
+  .icons .face,
+  .avbtn {
+    transition: none;
+  }
+}
+/* The page behind them is dimmed, and a shadow this wide would be cut off at the edge of the screen. */
+@media (max-width: 600px) {
+  .fbg,
+  #palette,
+  html:not(.locked) #reauth .card {
+    box-shadow: none;
+  }
+}
+@media (pointer: coarse) {
+  #gate .in {
+    font-size: 16px;
+  }
+}
+
+/* signing in again, over the page */
+#reauth {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  overflow: auto;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+html:not(.locked) #reauth .card {
+  --field: inherit;
+  padding-top: 8px;
+  background: var(--panel);
+}
+.locked #reauth::backdrop {
+  background: none;
+}
+.locked :is(#root, #over, dialog:not(#reauth), [popover]:not(#toast)),
+.locked dialog:not(#reauth)::backdrop {
+  visibility: hidden;
+}
+
+/* Safari on iPhones and iPads. Nothing here is fixed to an edge of the screen, or that edge would be one plain color. See pin.ts. */
+html.pin {
+  --pin: 100px; /* how far down the page is held, so there's more than enough of it for behind the clock */
+  --tall: calc(100lvh + 60px); /* from under the clock to the bottom of the screen */
+  --bar: calc(var(--tall) - 100dvh); /* behind the browser's toolbar */
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--panel);
+}
+.pin body {
+  position: relative;
+  height: calc(var(--pin) + var(--tall) + 100px);
+  background: none;
+}
+.pin #wall {
+  position: absolute;
+}
+.pin #root {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--pin) + var(--tall));
+  padding: var(--pin) 0 calc(var(--bar) + var(--keys, 0px));
+  scroll-padding: var(--pin) 0 var(--bar);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.pin #home {
+  min-height: 100dvh;
+}
+.pin #over {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--pin) + var(--tall) + 100px);
+  padding: var(--pin) 0 calc(var(--bar) + 100px);
+}
+.pin #reauth {
+  position: absolute;
+  top: var(--pin);
+}
+.pin ::backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--pin) + var(--tall) + 100px);
+}
+@media (max-width: 860px) {
+  .pin #over {
+    padding-bottom: 100px;
+    background: var(--panel);
+  }
+  .pin #view {
+    padding-bottom: calc(var(--bar) + 40px + var(--keys, 0px));
+  }
+  .pin #side:popover-open {
+    position: absolute;
+    inset: 0 auto auto 0;
+    height: calc(var(--pin) + var(--tall));
+    padding: calc(var(--pin) + 12px) 12px calc(var(--bar) + 4px);
+  }
+}
+/* A sheet at the bottom goes on behind the toolbar. */
+@media (max-width: 600px) {
+  .pin #dialog {
+    box-shadow: 0 var(--bar) var(--panel);
+  }
+}
