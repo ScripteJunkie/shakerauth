@@ -34,7 +34,7 @@ In the Proxmox host's shell:
 
     bash -c "$(curl -fsSL https://raw.githubusercontent.com/ScripteJunkie/shakerauth/main/deploy/proxmox.sh)"
 
-It asks for your address and a few settings, creates a Debian 13 container with ShakerAuth in it, and prints the setup code. Then set up your [reverse proxy](#reverse-proxy).
+It asks for your address and a few settings, and asks again if an answer isn't valid. Then it creates a Debian 13 container with ShakerAuth in it, and prints the setup code. After that, set up your [reverse proxy](#reverse-proxy).
 
 **To upgrade,** run `shakerauth update` in the container. Your settings and data stay as they are.
 
