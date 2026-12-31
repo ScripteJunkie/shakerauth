@@ -57,7 +57,7 @@ export const press = (id: string, fn: () => unknown) => {
 
 export function wrongAddress() {
   gate(
-    html`<h1>Wrong address</h1><p class="lead">This server runs at ${state.publicURL}. To change that, set SHAKER_URL.</p><a class="btn pri" href="${state.publicURL}">Open ShakerAuth</a>`,
+    html`<h1>Wrong address</h1><p class="lead">ShakerAuth only works at ${state.publicURL}. If that address doesn't open yet, point your reverse proxy at this server.</p><a class="btn pri" href="${state.publicURL}">Open ShakerAuth</a>`,
   )
 }
 
