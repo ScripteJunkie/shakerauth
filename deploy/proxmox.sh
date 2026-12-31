@@ -218,9 +218,10 @@ main() {
     [ -n "$code" ] || sleep 1
   done
   echo
-  echo "ShakerAuth is running in container $CTID."
+  echo "ShakerAuth is installed in container $CTID. It only works at $URL, so to finish:"
   echo
-  echo "  1. Point your reverse proxy at http://${ip:-CONTAINER-IP}:8080"
+  echo "  1. In your reverse proxy, send $URL to http://${ip:-CONTAINER-IP}:8080"
+  echo "     Opening that IP address in a browser won't work."
   [ "$IP" != dhcp ] || echo "     Keep that address the same by reserving it on your router."
   [ -n "$PROXY" ] || echo "     Then set SHAKER_TRUSTED_PROXIES in the container's /etc/shakerauth.env to the proxy's address."
   if [ -n "$code" ]; then
