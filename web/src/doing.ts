@@ -1,6 +1,6 @@
 import { beside, dayKey, midnight, narrow, pad, ring, round, ticks, times } from './bits'
 import type { Widget } from './types'
-import { Html, html, ic } from './ui'
+import { html, ic } from './ui'
 
 // Widgets that do something when they're tapped.
 
@@ -69,29 +69,4 @@ export function timer(w: Widget) {
     return small ? face : beside(face, html`<b class="t cut">${title}</b>`, html`<div class="huge">${text}</div>`, button)
   }
   return html`${ticks(small ? 16 : 36, left / all)}<div class="top low"><span class="two3"><b class="t cut">${title}</b><b class="big">${text}</b></span>${button}</div>`
-}
-
-const cat = ['..#........#....', '.#.#......#.#...', '.#..######..#...', '.#..........#...', '#............#..', '#...e....e...#..', '#...e....e...#..', '#....#..#....#..', '#.....##.....#.#', '.##........##.#.#', '...#......#...#.#', '...#......#####.#', '...#.#..#.#...#..', '...#.#..#.####...'] // prettier-ignore
-const heart = ['.#.#.', '#####', '#####', '.###.', '..#..'],
-  zed = ['###', '.#.', '###'],
-  bowl = ['.######.', '########', '.######.']
-let loved = 0
-export const love = () => (loved = Date.now() + 2500)
-const pixels = (art: string[], x: number, y: number, eyes?: 'shut' | 'open') =>
-  art.flatMap((row, r) =>
-    [...row].flatMap((c, i) => {
-      const at = (dx = 0) => html`<rect x="${x + i + dx}" y="${y + r}" width="1.04" height="1.04"/>`
-      if (c === '#') return at()
-      if (c !== 'e') return []
-      return eyes === 'shut' ? (r === 6 ? [at(-1), at(), at(1)] : []) : at()
-    }),
-  )
-export function pet(w: Widget): Html {
-  const h = new Date().getHours(),
-    asleep = h >= 22 || h < 7,
-    happy = Date.now() < loved,
-    small = w.size === 'small',
-    x = small ? 4 : 16
-  return html`<svg class="pixels" viewBox="0 0 ${small ? 24 : 50} 24" role="img" aria-label="${w.text || 'Cat'}"><g class="${asleep && !happy ? 'sleeps' : 'awake'}">${pixels(cat, x, 7, happy || asleep ? 'shut' : 'open')}</g>
-    ${happy ? html`<g class="floats">${pixels(heart, x + 6, 0)}</g>` : asleep ? html`<g class="floats">${pixels(zed, x + 13, 3)}${pixels(zed, x + 17, 0)}</g>` : ''}${!small && html`${pixels(bowl, 37, 18)}`}<rect class="floor" x="1" y="22" width="${small ? 22 : 48}" height="1"/></svg>${w.text && html`<b class="name">${w.text}</b>`}`
 }

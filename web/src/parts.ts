@@ -174,3 +174,39 @@ export const nameFields = (p = { first: '', last: '' }, own = false) =>
   html`<div class="pair"><label class="f">First name<input class="in" name="first" value="${p.first}" maxlength="60" required autocomplete="${own ? 'given-name' : 'off'}"></label>
     <label class="f">Last name<input class="in" name="last" value="${p.last}" maxlength="60" autocomplete="${own ? 'family-name' : 'off'}" placeholder="Optional"></label></div>`
 export const typedName = (form: HTMLFormElement) => ({ first: input(form, 'first').value.trim(), last: input(form, 'last').value.trim() })
+
+/** Lets the rows of a box be dragged by their .grab, or moved with the arrow keys. The list is put in the new order,
+ * and then `done` draws it again, with which grip had the focus if it was a key. */
+export function reorder<T>(box: HTMLElement, list: T[], done: (at?: number) => unknown) {
+  const rows = () => [...box.children] as HTMLElement[],
+    all = rows()
+  all.forEach((row, i) => {
+    const grab = $('.grab', row)
+    grab.onkeydown = e => {
+      const to = i + ({ ArrowUp: -1, ArrowDown: 1 }[e.key] ?? 0)
+      if (to === i || to < 0 || to >= list.length) return
+      e.preventDefault()
+      list.splice(to, 0, ...list.splice(i, 1))
+      done(to)
+    }
+    grab.onpointerdown = e => {
+      grab.setPointerCapture(e.pointerId)
+      row.classList.add('moving')
+      grab.onpointermove = m => {
+        const over = rows().find(r => {
+          const b = r.getBoundingClientRect()
+          return r !== row && m.clientY > b.top + b.height * 0.3 && m.clientY < b.bottom - b.height * 0.3
+        })
+        if (!over) return
+        const down = row.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING
+        over[down ? 'after' : 'before'](row)
+        grab.setPointerCapture(m.pointerId) // moving it on the page lets go
+      }
+      grab.onpointerup = grab.onpointercancel = () => {
+        const order = rows().map(r => list[all.indexOf(r)]!)
+        list.splice(0, list.length, ...order)
+        done()
+      }
+    }
+  })
+}

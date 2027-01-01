@@ -33,7 +33,8 @@ type Widget struct {
 	Stat  string  `json:"stat,omitempty"`  // app: which of its values, or empty for an overview
 	Style string  `json:"style,omitempty"` // which of its kind's faces, or empty for the first
 
-	Zones   []string       `json:"zones,omitempty"`   // clock: the cities of a world clock
+	Zones   []string       `json:"zones,omitempty"`   // clock: the time zones of a world clock
+	Names   []string       `json:"names,omitempty"`   // clock: what each of them is called
 	From    string         `json:"from,omitempty"`    // countdown: when it was started
 	Unit    string         `json:"unit,omitempty"`    // tracker: what's counted
 	Goal    int            `json:"goal,omitempty"`    // tracker: how many a day
@@ -44,7 +45,13 @@ type Widget struct {
 }
 
 // Layout is how someone arranged their launcher. Apps they haven't placed aren't in it.
-func (s *Store) Layout(userID int64) ([]Slot, error) {
+// Neither are widgets that show what they can't see: values of apps they can't open, and status unless they manage apps.
+func (s *Store) Layout(u *User) ([]Slot, error) {
+	userID := u.ID
+	open, err := s.AppsFor(u)
+	if err != nil {
+		return nil, err
+	}
 	type placed struct {
 		Slot
 		at int
@@ -90,6 +97,10 @@ func (s *Store) Layout(userID int64) ([]Slot, error) {
 		}
 		if err := json.Unmarshal([]byte(data), p.Widget); err != nil {
 			return nil, err
+		}
+		if p.Widget.Kind == "status" && !u.CanApps() ||
+			p.Widget.Kind == "app" && !slices.ContainsFunc(open, func(a App) bool { return a.ID == p.Widget.App }) {
+			continue
 		}
 		all = append(all, p)
 	}

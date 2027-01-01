@@ -134,7 +134,7 @@ INSERT INTO widgets(user_id,slot,data) VALUES (1,1,'{"kind":"moon","size":"small
 		t.Fatal(err)
 	}
 	defer s.Close()
-	l, err := s.Layout(1)
+	l, err := s.Layout(&User{ID: 1})
 	if err != nil || len(l) != 3 || l[0].Apps[0] != 2 || l[1].Widget == nil || l[2].Folder != "Lab" || len(l[2].Apps) != 2 || len(l[0].At)+len(l[1].At)+len(l[2].At) != 0 {
 		t.Fatalf("layout: %+v %v", l, err)
 	}
@@ -142,7 +142,7 @@ INSERT INTO widgets(user_id,slot,data) VALUES (1,1,'{"kind":"moon","size":"small
 	if err := s.SetLayout(1, l); err != nil {
 		t.Fatal(err)
 	}
-	if l, err = s.Layout(1); err != nil || l[1].At["cards4"] != [2]int{1, 2} || l[2].At["icons7"] != [2]int{3, 4} {
+	if l, err = s.Layout(&User{ID: 1}); err != nil || l[1].At["cards4"] != [2]int{1, 2} || l[2].At["icons7"] != [2]int{3, 4} {
 		t.Fatalf("places: %+v %v", l, err)
 	}
 }
@@ -259,5 +259,30 @@ INSERT INTO users(id,handle,username,name,first_name,created,password_hash,totp_
 	}
 	if u, err = s.UserByLink(Google, "g"); err != nil || u.ID != 1 || u.BackupCodes != 2 {
 		t.Fatalf("got %+v %v", u, err)
+	}
+}
+
+func TestMigrationRemovesPet(t *testing.T) {
+	dir := t.TempDir()
+	db, err := sql.Open("sqlite", filepath.Join(dir, "shakerauth.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := len(migrations) - 1
+	for _, q := range append(migrations[:n:n], fmt.Sprintf(`PRAGMA user_version=%d`, n), `INSERT INTO users(id,handle,username,name,first_name,created) VALUES (1,'a','ada','Ada','Ada',1);
+INSERT INTO widgets(user_id,slot,data) VALUES (1,0,'{"kind":"pet","size":"medium","text":"Tom","color":"blue"}'),(1,1,'{"kind":"note","size":"small","text":"pet"}');`) {
+		if _, err := db.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	db.Close()
+	s, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	l, err := s.Layout(&User{ID: 1})
+	if err != nil || len(l) != 1 || l[0].Widget.Text != "pet" {
+		t.Fatalf("got %+v %v", l, err)
 	}
 }

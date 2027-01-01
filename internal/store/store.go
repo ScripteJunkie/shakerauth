@@ -141,7 +141,9 @@ CREATE INDEX gate_sessions_app ON gate_sessions(app_id);`, `
 -- Whether someone who isn't an admin ever made this person's account or a link to it, and so may have a way in.
 ALTER TABLE users ADD COLUMN handled INTEGER NOT NULL DEFAULT 0;
 UPDATE users SET handled=1 WHERE role='member' AND
-  (EXISTS(SELECT 1 FROM users WHERE role='people') OR EXISTS(SELECT 1 FROM events WHERE detail LIKE '%People manager%'));`}
+  (EXISTS(SELECT 1 FROM users WHERE role='people') OR EXISTS(SELECT 1 FROM events WHERE detail LIKE '%People manager%'));`, `
+-- The pet widget is gone.
+DELETE FROM widgets WHERE json_extract(data,'$.kind') IN ('pet','fish');`}
 
 const (
 	SessionMax  = 30 * 24 * time.Hour

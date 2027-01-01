@@ -1,4 +1,4 @@
-import { api } from './api'
+import { api, Failure } from './api'
 import { look } from './look'
 import { Html, html, raw } from './ui'
 
@@ -28,7 +28,8 @@ export function live<T>(url: string, minutes: number): Live<T> {
   api<T>('GET', url)
     .then(
       got => kept.set(url, { at: now.at, got }),
-      () => kept.set(url, { ...now, failed: true }),
+      // What they can no longer see doesn't stay.
+      e => kept.set(url, e instanceof Failure && [403, 404].includes(e.status) ? { at: now.at, failed: true } : { ...now, failed: true }),
     )
     .then(changed)
   return now

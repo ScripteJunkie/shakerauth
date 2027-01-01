@@ -527,7 +527,8 @@ func (s *Server) removeConnection(v *visit) (any, error) {
 	return nil, nil
 }
 
-// status says which of someone's apps answer. Apps are only checked while somebody is looking.
+// status says which of an app manager's apps answer. Each is checked at most once a minute, however many people are
+// looking, and only while somebody is.
 func (s *Server) status(v *visit) (any, error) {
 	l, err := s.db.AppsFor(v.user)
 	if err != nil {

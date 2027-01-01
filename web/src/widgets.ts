@@ -2,15 +2,16 @@ import { api, attempt, said } from './api'
 import type { Choice } from './contextmenu'
 import { dialog, foot } from './dialog'
 import { appChoices, statsOf } from './appwidget'
-import { everyMinute, onData } from './bits'
-import { cityOf, turning, worldly } from './clocks'
+import { everyMinute, onData, timeOf } from './bits'
+import { citiesOf, cityName, there, turning, worldly } from './clocks'
 import { datePicker } from './datepick'
 import { today } from './days'
-import { leftOf, lines, love } from './doing'
+import { leftOf, lines } from './doing'
 import { draw, styles } from './faces'
 import { onSubmit } from './gate'
 import { face } from './icons'
 import { saveSlots } from './layout'
+import { reorder } from './parts'
 import { show } from './router'
 import { locate, placeOf, spotOf } from './skies'
 import { state } from './state'
@@ -29,7 +30,6 @@ const kinds: [Exclude<Kind, 'app'>, Parameters<typeof ic>[0], string][] = [
   ['tracker', 'goal', 'Tracker'],
   ['timer', 'timer', 'Timer'],
   ['moon', 'orbit', 'Astronomy'],
-  ['pet', 'cat', 'Pet'],
 ]
 const swatches: [string, string][] = [
   ['', 'Default'],
@@ -55,7 +55,7 @@ export function describe(w: Widget): { icon: Html; name: string; detail: string 
   if (w.kind === 'moon')
     return { icon: html`<span class="itile">${ic(icon)}</span>`, name: { planets: 'Planets', events: 'Events' }[w.style ?? ''] ?? 'Moon', detail: '' }
   const detail = {
-    clock: w.style === 'world' ? 'World' : w.zone ? cityOf(w.zone) : 'Local time',
+    clock: w.style === 'world' ? 'World' : w.zone ? cityName(w) : 'Local time',
     weather: w.place ? placeOf(w) : '',
     note: (w.text ?? '').split('\n')[0]!,
     countdown: w.text ?? '',
@@ -64,7 +64,6 @@ export function describe(w: Widget): { icon: Html; name: string; detail: string 
     status: '',
     tracker: w.text ?? '',
     timer: w.text ?? '',
-    pet: w.text ?? '',
   }[w.kind]
   return { icon: html`<span class="itile">${ic(icon)}</span>`, name, detail }
 }
@@ -87,8 +86,7 @@ export function refresh() {
     put(el, raw(now))
     turn()
     drawn.set(el, now)
-    const sec = maybe('.sec', el)
-    if (sec) sec.style.animationDelay = -(Date.now() % 60000) + 'ms'
+    $$('.sec', el).forEach(sec => (sec.style.animationDelay = -(Date.now() % 60000) + 'ms'))
   })
 }
 setInterval(refresh, 5000)
@@ -181,11 +179,7 @@ export function toggleTimer(w: Widget) {
 }
 /** A tap on a part of a widget that does something by itself. False when it wasn't on one. */
 export function tapWidget(w: Widget, target: Element) {
-  if (w.kind === 'pet') {
-    love()
-    refresh()
-    setTimeout(refresh, 2600)
-  } else if (w.kind === 'tracker' && target.closest('[data-add]')) setCount(w, today(), countOn(w) + 1)
+  if (w.kind === 'tracker' && target.closest('[data-add]')) setCount(w, today(), countOn(w) + 1)
   else if (w.kind === 'timer' && target.closest('[data-go]')) toggleTimer(w)
   else if (w.kind === 'note' && w.style === 'list') {
     const at = target.closest<HTMLElement>('[data-line]')?.dataset.line
@@ -247,7 +241,7 @@ export function removeWidget(list: Slot[], s: Slot, done: () => unknown) {
 function tidy(w: Widget): Widget {
   const { kind, size, color, style } = w,
     keep: Partial<Widget> = {
-      clock: style === 'world' ? { zones: w.zones ?? worldly } : { zone: w.zone || undefined },
+      clock: style === 'world' ? { zones: w.zones ?? worldly, names: w.names } : { zone: w.zone || undefined, place: (w.zone && w.place) || undefined },
       weather: { place: w.place, lat: w.lat, lon: w.lon, here: w.here || undefined },
       calendar: {},
       status: {},
@@ -257,7 +251,6 @@ function tidy(w: Widget): Widget {
       tracker: { text: w.text?.trim() || undefined, unit: w.unit?.trim() || undefined, goal: w.goal || 8, log: w.log },
       timer: { text: w.text?.trim() || undefined, minutes: w.minutes || 5, ends: w.ends, left: w.left },
       moon: w.place ? { place: w.place, lat: w.lat, lon: w.lon, here: w.here || undefined } : {},
-      pet: { text: w.text?.trim() || undefined },
       app: { app: w.app, stat: w.stat || undefined },
     }[kind]
   return { kind, size, ...(color && { color }), ...(style && { style }), ...keep }
@@ -284,7 +277,7 @@ export function editWidget(list: Slot[], s: Slot | null, done: () => unknown) {
     s ? `Edit ${describe(w).name.toLowerCase() === 'app' ? 'widget' : describe(w).name}` : 'Add widget',
     html`<form class="gallery ${s && 'one'}">${
       !s &&
-      html`<div class="gkinds" role="group" aria-label="Widgets">${kinds.map(([k, i, t]) => html`<button type="button" class="nav" data-kind="${k}">${ic(i)}<span>${t}</span></button>`)}
+      html`<div class="gkinds" role="group" aria-label="Widgets">${kinds.filter(([k]) => k !== 'status' || state.me?.can.apps).map(([k, i, t]) => html`<button type="button" class="nav" data-kind="${k}">${ic(i)}<span>${t}</span></button>`)}
       ${(apps.length > 0 || state.me?.can.apps) && html`<h3>Your apps</h3>`}${apps.map(a => html`<button type="button" class="nav" data-kind="app" data-of="${a.id}">${face(a, true)}<span>${a.name}</span></button>`)}${state.me?.can.apps && html`<button type="button" class="nav" id="connect">${ic('plus')}<span>Connect an app</span></button>`}</div>`
     }
     <div class="stage" role="group" aria-label="Style"></div>
@@ -427,30 +420,39 @@ export function editWidget(list: Slot[], s: Slot | null, done: () => unknown) {
 /** The settings of one kind of widget. */
 function options(el: HTMLElement, w: Widget, changed: () => void, editing: boolean) {
   if (w.kind === 'clock' && w.style === 'world') {
-    const zones = Intl.supportedValuesOf('timeZone').sort((a, b) => cityOf(a).localeCompare(cityOf(b)))
-    w.zones = [...(w.zones ?? worldly)]
-    put(
-      el,
-      html`<div class="pair">${w.zones.map((had, i) => html`<label class="f">City ${i + 1}<select class="in" data-city="${i}"><option value="">Local time</option>${zones.map(z => html`<option value="${z}" ${z === had && raw('selected')}>${cityOf(z)}</option>`)}</select></label>`)}</div>`,
-    )
-    $$<HTMLSelectElement>('[data-city]', el).forEach(
-      x =>
-        (x.onchange = () => {
-          w.zones![Number(x.dataset.city)] = x.value
-          changed()
-        }),
-    )
-  } else if (w.kind === 'clock') {
-    const zones = Intl.supportedValuesOf('timeZone').sort((a, b) => cityOf(a).localeCompare(cityOf(b)))
-    put(
-      el,
-      html`<label class="f">City<select class="in" id="wzone"><option value="">Local time</option>${zones.map(z => html`<option value="${z}" ${z === w.zone && raw('selected')}>${cityOf(z)}${z.includes('/') && ` (${z.split('/')[0]})`}</option>`)}</select></label>`,
-    )
-    const zone = $<HTMLSelectElement>('#wzone', el)
-    zone.onchange = () => {
-      w.zone = zone.value
+    const l = citiesOf(w)
+    const keep = () => {
+      w.zones = l.map(c => c.zone)
+      w.names = l.map(c => (c.zone ? c.name : ''))
+      options(el, w, changed, editing)
       changed()
     }
+    put(
+      el,
+      html`<div class="f"><span>Cities</span><div class="picked">${l.map(({ zone, name }, i) => html`<div class="in"><input value="${name}" aria-label="City ${i + 1}" placeholder="Search for a city" autocomplete="off"><span class="mut num">${timeOf(there(zone))}</span><button type="button" class="iconbtn grab" aria-label="Move ${name}" title="Drag, or use the arrow keys">${ic('grip')}</button></div>`)}</div><div id="wfound" class="opts short" role="group" aria-label="Cities" hidden></div></div>`,
+    )
+    const box = $('.picked', el)
+    $$<HTMLInputElement>('input', box).forEach((q, i) =>
+      cities(q, $('#wfound', el), l.some((c, n) => !c.zone && n !== i) ? '' : 'Local time', c => {
+        l[i] = c
+        keep()
+      }),
+    )
+    reorder(box, l, at => {
+      keep()
+      if (at !== undefined) $$('.grab', el)[at]?.focus()
+    })
+  } else if (w.kind === 'clock') {
+    put(
+      el,
+      html`<div class="f"><label for="wcity">City</label><input class="in" id="wcity" value="${w.zone ? cityName(w) : 'Local time'}" placeholder="Search for a city" autocomplete="off"><div id="wfound" class="opts short" role="group" aria-label="Cities" hidden></div></div>`,
+    )
+    cities($('#wcity', el), $('#wfound', el), 'Local time', c => {
+      w.zone = c.zone
+      w.place = c.zone && c.name
+      $<HTMLInputElement>('#wcity', el).value = c.name
+      changed()
+    })
   } else if (w.kind === 'note' && !editing) {
     // Once it's there, it's written in where it's opened.
     put(
@@ -491,9 +493,6 @@ function options(el: HTMLElement, w: Widget, changed: () => void, editing: boole
       },
       changed,
     )
-  } else if (w.kind === 'pet') {
-    put(el, html`<label class="f">Name<input class="in" id="wtext" value="${w.text}" maxlength="16" autocomplete="off"></label>`)
-    typed(el, '#wtext', v => (w.text = v), changed)
   } else if (w.kind === 'progress') {
     const spans = [
       ['year', 'Year'],
@@ -527,6 +526,83 @@ function typed(el: HTMLElement, q: string, set: (v: string) => unknown, changed:
   i.oninput = () => {
     set(i.value)
     changed()
+  }
+}
+
+interface City {
+  name: string
+  zone: string
+}
+const regions = new Intl.DisplayNames([], { type: 'region' })
+/** DE as "Germany", and US-WA as "WA, United States". */
+const regionOf = (code: string) => {
+  const [land = '', state] = code.split('-')
+  return [state, land && regions.of(land)].filter(Boolean).join(', ')
+}
+const known = (zone: string) => {
+  try {
+    return !!new Intl.DateTimeFormat([], { timeZone: zone })
+  } catch {
+    return false // newer than this browser
+  }
+}
+/** Searches for a city and its time zone. This server has the list, so nothing is sent anywhere else. */
+function cities(q: HTMLInputElement, list: HTMLElement, local: string, pick: (c: City) => unknown) {
+  let was = q.value
+  let timer: number | undefined
+  const show = (found: (City & { in: string })[], none = '') => {
+    put(
+      list,
+      found.length
+        ? found.map(
+            (c, i) =>
+              html`<button type="button" class="opt" data-city="${i}"><span class="two"><b>${c.name}</b><small class="mut">${c.in && regionOf(c.in)}</small></span><span class="mut num">${timeOf(there(c.zone))}</span></button>`,
+          )
+        : html`<p class="none mut">${none}</p>`,
+    )
+    list.hidden = false
+    $$('[data-city]', list).forEach(
+      b =>
+        (b.onclick = () => {
+          list.hidden = true
+          was = found[Number(b.dataset.city)]!.name
+          pick(found[Number(b.dataset.city)]!)
+        }),
+    )
+  }
+  const mine = local ? [{ name: local, zone: '', in: '' }] : []
+  const start = () => (mine.length ? show(mine) : (list.hidden = true))
+  q.onfocus = () => {
+    q.select()
+    start()
+  }
+  // Leaving without choosing one keeps what was there. Not when it's to press one of those found.
+  q.onblur = e => {
+    if (list.contains(e.relatedTarget as Node)) return
+    clearTimeout(timer)
+    q.value = was
+    list.hidden = true
+  }
+  list.onmousedown = e => e.preventDefault()
+  q.onkeydown = e => {
+    if (e.key !== 'Enter') return
+    e.preventDefault() // it would finish the whole form
+    if (!list.hidden) maybe('[data-city]', list)?.click()
+  }
+  q.oninput = () => {
+    clearTimeout(timer)
+    const asked = q.value.trim()
+    if (!asked) return start()
+    timer = window.setTimeout(async () => {
+      let found: (City & { in: string })[] = [],
+        failed = ''
+      try {
+        found = (await api<(City & { in: string })[]>('GET', '/api/cities?q=' + encodeURIComponent(asked))).filter(c => known(c.zone))
+      } catch (e) {
+        failed = said(e)
+      }
+      if (q.value.trim() === asked) show([...mine.filter(c => c.name.toLowerCase().startsWith(asked.toLowerCase())), ...found], failed || 'No results')
+    }, 120)
   }
 }
 

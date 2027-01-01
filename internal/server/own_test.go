@@ -102,7 +102,8 @@ func TestOwnLinksStayOutside(t *testing.T) {
 	joined(ada, bea, "bea", nil)
 	bea.do("POST", "/api/account/apps", m{"name": "In", "url": site.URL, "icon": "glyph:app-window", "color": "#3366ff", "category": ""}, 200)
 	bea.do("POST", "/api/site-icon", m{"url": site.URL}, 400)
-	if got := bea.do("GET", "/api/status", nil, 200); asked != 0 || len(got) != 0 {
+	ada.do("POST", "/api/account/apps", m{"name": "In", "url": site.URL, "icon": "glyph:app-window", "color": "#3366ff", "category": ""}, 200)
+	if got := ada.do("GET", "/api/status", nil, 200); asked != 0 || len(got) != 0 {
 		t.Fatalf("asked %d times: %v", asked, got)
 	}
 	ada.do("POST", "/api/site-icon", m{"url": site.URL}, 400)
