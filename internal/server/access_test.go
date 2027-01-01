@@ -8,10 +8,11 @@ import (
 	"net/http/httptest"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 
 	"golang.org/x/oauth2"
-
 	"shakerauth/internal/store"
 )
 
@@ -332,4 +333,65 @@ func TestOldSessionsConfirmBeforeChangingAccess(t *testing.T) {
 	if _, err := s.can(manage, h)(r, httptest.NewRecorder()); !ran || err != nil {
 		t.Fatalf("reading should still work: %v", err)
 	}
+}
+
+// Someone who can't open an app learns nothing about it from widgets, and one they lose goes from their launcher.
+func TestWidgetsFollowAccess(t *testing.T) {
+	asked := atomic.Int32{}
+	fake := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked.Add(1)
+		w.Write([]byte(`{"count":3}`))
+	}))
+	defer fake.Close()
+	s, _, open := start(t)
+	ada, bob, mel := open(), open(), open()
+	enrolled(t, s, ada)
+	joined(ada, bob, "bob", nil)
+	joined(ada, mel, "mel", m{"role": "apps"})
+	ada.do("POST", "/api/apps", m{"name": "Lab", "url": fake.URL, "icon": "gitea", "groups": []int{2}, "people": []int{}}, 200)
+	ada.do("PUT", "/api/apps/1/connection", m{"kind": "custom", "address": fake.URL}, 200)
+	ada.do("PUT", "/api/apps/1/fields", m{"fields": []m{{"id": "n", "name": "Count", "path": "/x", "pick": "count"}}}, 200)
+
+	place := []m{{"folder": "", "apps": []int{}, "widget": m{"kind": "app", "size": "small", "app": 1}},
+		{"folder": "", "apps": []int{}, "widget": m{"kind": "status", "size": "small"}}, {"folder": "", "apps": []int{}, "widget": m{"kind": "calendar", "size": "small"}}}
+	shown := func(c *client) (l []string) {
+		c.do("PUT", "/api/layout", m{"layout": place}, 200)
+		for _, p := range c.do("GET", "/api/state", nil, 200)["user"].(m)["layout"].([]any) {
+			l = append(l, p.(m)["widget"].(m)["kind"].(string))
+		}
+		return
+	}
+	is := func(who string, c *client, want string) {
+		t.Helper()
+		if got := strings.Join(shown(c), " "); got != want {
+			t.Errorf("%s has %q, want %q", who, got, want)
+		}
+	}
+	bob.do("GET", "/api/apps/1/stats", nil, 404)
+	bob.do("GET", "/api/status", nil, 403)
+	mel.do("GET", "/api/apps/1/stats", nil, 404)
+	if got := mel.do("GET", "/api/status", nil, 200); len(got) != 0 {
+		t.Errorf("an app manager sees %v", got)
+	}
+	is("a member", bob, "calendar")
+	is("an app manager", mel, "status calendar")
+	is("an admin", ada, "app status calendar")
+
+	ada.do("PUT", "/api/apps/1/access", m{"groups": []int{1}, "people": []int{}}, 200)
+	bob.do("GET", "/api/apps/1/stats", nil, 200)
+	bob.do("GET", "/api/status", nil, 403)
+	is("a member with access", bob, "app calendar")
+
+	// However many people look, an app is only asked once a minute.
+	asked.Store(0)
+	var all sync.WaitGroup
+	for range 40 {
+		all.Go(func() { ada.do("GET", "/api/status", nil, 200); mel.do("GET", "/api/status", nil, 200) })
+	}
+	all.Wait()
+	if n := asked.Load(); n != 1 {
+		t.Errorf("asked %d times", n)
+	}
+	ada.do("PUT", "/api/apps/1/access", m{"groups": []int{}, "people": []int{}}, 200)
+	is("a member who lost access", bob, "calendar")
 }

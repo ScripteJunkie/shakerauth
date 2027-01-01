@@ -1,6 +1,10 @@
 package server
 
-import "testing"
+import (
+	"slices"
+	"testing"
+	"time"
+)
 
 func TestNearest(t *testing.T) {
 	for _, c := range []struct {
@@ -12,6 +16,26 @@ func TestNearest(t *testing.T) {
 	} {
 		if got := nearest(c.lat, c.lon); got != c.name {
 			t.Errorf("nearest(%v, %v) = %q, want %q", c.lat, c.lon, got, c.name)
+		}
+	}
+}
+
+func TestFindCity(t *testing.T) {
+	for _, c := range []struct{ q, name, in, zone string }{
+		{"seattle", "Seattle", "US-WA", "America/Los_Angeles"}, {"zuri", "Zürich", "CH", "Europe/Zurich"}, {"São P", "São Paulo", "BR", "America/Sao_Paulo"},
+		{"zuerich", "Zürich", "CH", "Europe/Zurich"}, {"sao p", "São Paulo", "BR", "America/Sao_Paulo"}, {"new yo", "New York City", "US-NY", "America/New_York"}, {"york", "New York City", "US-NY", "America/New_York"}, {"utc", "UTC", "", "UTC"}, {"mumbai", "Mumbai", "IN", "Asia/Kolkata"},
+	} {
+		l := findCity(c.q)
+		if len(l) == 0 || !slices.Contains(l[:min(2, len(l))], found{c.name, c.in, c.zone}) || len(l) > 9 {
+			t.Errorf("%q finds %v", c.q, l)
+		}
+	}
+	if l := findCity("zzzzqq"); l == nil || len(l) != 0 {
+		t.Error(l)
+	}
+	for _, c := range cities() {
+		if _, err := time.LoadLocation(c.zone); err != nil {
+			t.Fatal(c.name, err)
 		}
 	}
 }

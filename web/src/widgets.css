@@ -298,37 +298,40 @@
   fill: var(--fg);
   stroke: none;
 }
-:where(.wbox) .dial .h,
-:where(.wbox) .dial .mi,
-:where(.wbox) .world .h,
-:where(.wbox) .world .mi {
+:where(.wbox) :is(.dial, .world) :is(.h, .mi, .min, .five, .hour, .fine, .fifth, .quarter) {
   fill: none;
   stroke: var(--fg);
-  stroke-width: 4.4;
   stroke-linecap: round;
 }
-:where(.wbox) .dial .mi {
-  stroke-width: 3.2;
-}
-:where(.wbox) .dial .fat {
-  stroke-width: 5.4;
-}
-:where(.wbox) .dial .mi.fat {
-  stroke-width: 4.2;
-}
-:where(.wbox) .dial .min,
-:where(.wbox) .dial .five {
-  stroke: var(--fg);
+:where(.wbox) .dial .min {
   stroke-width: 0.7;
   opacity: 0.4;
 }
 :where(.wbox) .dial .five {
   stroke-width: 1.5;
-  opacity: 1;
 }
-:where(.wbox) .dial .sec {
+:where(.wbox) .dial .fine {
+  stroke-width: 0.38;
+  stroke-linecap: butt;
+  opacity: 0.42;
+}
+:where(.wbox) .dial .fifth {
+  stroke-width: 0.6;
+  stroke-linecap: butt;
+}
+:where(.wbox) .dial .hour {
+  stroke-width: 2;
+}
+:where(.wbox) :is(.dial, .world) .tail {
+  stroke-width: 1.9;
+}
+:where(.wbox) :is(.dial, .world) .hole {
+  fill: var(--fg);
+  stroke: none;
+}
+:where(.wbox) :is(.dial, .world) .sec {
   stroke: var(--hot);
-  stroke-width: 0.9;
+  stroke-width: 0.75;
   transform-origin: 50px 50px;
   animation: sec 60s linear infinite;
 }
@@ -337,10 +340,9 @@
     transform: rotate(360deg);
   }
 }
-:where(.wbox) .dial .pin {
+:where(.wbox) :is(.dial, .world) .pin {
   fill: var(--hot);
-  stroke: var(--bg);
-  stroke-width: 1;
+  stroke: none;
 }
 :where(.wbox) .dial text {
   font-size: 8px;
@@ -674,8 +676,8 @@
   height: 31cqh;
 }
 :where(.wbox).medium .world svg {
-  width: 46cqh;
-  height: 46cqh;
+  width: 43cqh;
+  height: 43cqh;
   margin-bottom: 5cqh;
 }
 .wbox .world b {
@@ -683,31 +685,50 @@
   font-size: 6.6cqh;
 }
 .wbox.medium .world b {
-  font-size: 7.4cqh;
+  font-size: 6.8cqh;
+}
+.wbox .world .at {
+  font-size: 6.8cqh;
+  font-weight: 600;
 }
 .wbox .world .m {
-  font-size: 7cqh;
+  max-width: 100%;
+  font-size: 5.8cqh;
 }
-:where(.wbox) .world .plate {
-  fill: #2c2c33;
-}
-:where(.wbox) .world .light .plate {
-  fill: #f6f6f7;
+:where(.wbox) .world svg {
+  --fg: #f6f6f7;
+  --hot: #ff3b1d;
+  --bg: #2c2c30;
 }
 :where(.wbox) .world .light svg {
   --fg: #101013;
+  --bg: #fff;
 }
-:where(.wbox) .world .h,
-:where(.wbox) .world .mi {
-  stroke-width: 7;
+:where(.wbox) .world .plate {
+  fill: var(--bg);
 }
-:where(.wbox) .world .mi {
-  stroke-width: 5;
+:where(.wbox) .world .fine {
+  stroke-width: 1;
+  opacity: 0.35;
 }
-:where(.wbox) .world .min {
-  stroke: var(--fg);
+:where(.wbox) .world .hour {
+  stroke-width: 2.4;
+  opacity: 0.55;
+}
+:where(.wbox) .world .quarter {
   stroke-width: 3;
-  opacity: 0.45;
+}
+:where(.wbox) .world .sec {
+  stroke-width: 1.5;
+}
+:where(.wbox) .world .tail {
+  stroke-width: 3;
+}
+:where(.wbox) .world .pin {
+  r: 4.6px;
+}
+:where(.wbox) .world .hole {
+  r: 1.6px;
 }
 .k-clock .hours {
   height: 9cqh;
@@ -1750,44 +1771,6 @@
   place-items: center;
 }
 
-/* pet */
-.wbox.k-pet {
-  --bg: #9ccc8f;
-  --fg: #17301a;
-}
-:where(.wbox) .pixels {
-  position: absolute;
-  inset: 4cqh;
-  width: calc(100% - 8cqh);
-  height: calc(100% - 8cqh);
-  margin: 0 !important;
-  fill: var(--fg);
-}
-.wbox .name {
-  position: absolute;
-  top: 7cqh;
-  left: 0;
-}
-:where(.wbox).medium .name {
-  font-size: 9.4cqh;
-}
-@media (prefers-reduced-motion: no-preference) {
-  :where(.wbox) .awake {
-    animation: hop 3s steps(1) infinite;
-  }
-  :where(.wbox) .sleeps {
-    animation: hop 5s steps(1) infinite;
-  }
-  :where(.wbox) .floats {
-    animation: hop 1s steps(1) infinite;
-  }
-  @keyframes hop {
-    50% {
-      transform: translateY(-0.5px);
-    }
-  }
-}
-
 /* the accent font */
 .wbox .note:is(.s-serif *) {
   font-family: Newsreader, serif;
@@ -1941,6 +1924,52 @@
   padding: 4px 8px 16px;
   overflow: hidden auto;
   overscroll-behavior: contain;
+}
+.picked {
+  display: grid;
+  gap: 6px;
+}
+.picked > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 0;
+  padding-right: 2px;
+}
+.picked > div:focus-within:has(input:focus) {
+  border-color: var(--acc);
+}
+.picked input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.picked .num {
+  flex: none;
+}
+.picked .grab {
+  cursor: grab;
+  touch-action: none;
+}
+.picked .moving {
+  opacity: 0.6;
+}
+#wfound .opt {
+  width: 100%;
+}
+#wfound .opt .two {
+  flex: 1;
+}
+#wfound .opt .num {
+  flex: none;
+  margin-left: auto;
 }
 .gside #whereami {
   width: 100%;
@@ -2116,7 +2145,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wbox .dial .sec {
+  .wbox :is(.dial, .world) .sec {
     animation: none;
   }
 }

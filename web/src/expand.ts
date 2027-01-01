@@ -1,6 +1,7 @@
 import { amount, brief, count, fewer, shareOf, statsOf, written } from './appwidget'
 import { dayKey, deg, everyMinute, firstDay, hourName, live, midnight, narrow, onData, pct, rainfall, ring, speed, timeOf, times } from './bits'
-import { cityOf, worldly } from './clocks'
+import { reorder } from './parts'
+import { ahead as apart, citiesOf, cityName, there } from './clocks'
 import { plural } from './data'
 import { sights } from './astro'
 import { countShare, dateOf, dayOf, daysOf, dissolve, today } from './days'
@@ -238,8 +239,7 @@ function checklist(el: HTMLElement, w: Widget) {
     )
     done.hidden = !list.some(l => l.done)
     $$('.item', items).forEach((row, i) => {
-      const field = $<HTMLInputElement>('input', row),
-        grab = $('.grab', row)
+      const field = $<HTMLInputElement>('input', row)
       $('.tick', row).onclick = () => {
         list[i]!.done = !list[i]!.done
         save()
@@ -273,35 +273,11 @@ function checklist(el: HTMLElement, w: Widget) {
           show(Math.max(0, i - 1))
         }
       }
-      grab.onkeydown = e => {
-        const to = i + ({ ArrowUp: -1, ArrowDown: 1 }[e.key] ?? 0)
-        if (to === i || to < 0 || to >= list.length) return
-        e.preventDefault()
-        list.splice(to, 0, ...list.splice(i, 1))
-        save()
-        show()
-        $$('.grab', items)[to]?.focus()
-      }
-      grab.onpointerdown = e => {
-        grab.setPointerCapture(e.pointerId)
-        row.classList.add('moving')
-        grab.onpointermove = m => {
-          const over = $$('.item', items).find(r => {
-            const b = r.getBoundingClientRect()
-            return r !== row && m.clientY > b.top + b.height * 0.3 && m.clientY < b.bottom - b.height * 0.3
-          })
-          if (!over) return
-          const down = row.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING
-          over[down ? 'after' : 'before'](row)
-          grab.setPointerCapture(m.pointerId) // moving it on the page lets go
-        }
-        grab.onpointerup = grab.onpointercancel = () => {
-          const order = $$('.item', items).map(r => list[Number(r.dataset.i)]!)
-          list.splice(0, list.length, ...order)
-          save()
-          show()
-        }
-      }
+    })
+    reorder(items, list, at => {
+      save()
+      show()
+      if (at !== undefined) $$('.grab', items)[at]?.focus()
     })
     if (at !== undefined) ($$<HTMLInputElement>('.item input', items)[at] ?? add).focus()
   }
@@ -573,18 +549,17 @@ const timer: View = (el, w) => {
 
 const clock: View = (el, w) => {
   let ahead = 0
-  const zones = w.style === 'world' ? (w.zones?.length ? w.zones : worldly) : ['', w.zone!]
-  if (!zones.includes('')) zones.unshift('')
+  const all = w.style === 'world' ? citiesOf(w) : [{ zone: w.zone!, name: cityName(w) }],
+    cities = [{ zone: '', name: 'Local time' }, ...all.filter(c => c.zone)]
   const redraw = () => {
     const now = new Date(Date.now() + ahead * 60000)
     draw(
       el,
-      html`<div class="cities">${[...new Set(['', ...zones])].map(z => {
-        const x = z ? new Date(now.toLocaleString('en-US', { timeZone: z })) : now,
-          far = Math.round((x.getTime() - now.getTime()) / 900000) / 4,
+      html`<div class="cities">${cities.map(({ zone: z, name }) => {
+        const x = there(z, now),
           days = Math.round((midnight(x).getTime() - midnight(now).getTime()) / 86400000),
           light = x.getHours() >= 6 && x.getHours() < 18
-        return html`<div><span class="orb ${light && 'light'}">${ic(light ? 'sun' : 'moon')}</span><span><b>${z ? cityOf(z) : 'Local time'}</b><span class="m">${days ? (days > 0 ? 'Tomorrow' : 'Yesterday') : 'Today'}${z && (far ? `, ${Math.abs(far)} hr ${far > 0 ? 'ahead' : 'behind'}` : ', same time')}</span></span><b class="num">${timeOf(x)}</b></div>`
+        return html`<div><span class="orb ${light && 'light'}">${ic(light ? 'sun' : 'moon')}</span><span><b>${name}</b><span class="m">${days ? (days > 0 ? 'Tomorrow' : 'Yesterday') : 'Today'}${z && ', ' + apart(x, now).replace('Same', 'same')}</span></span><b class="num">${timeOf(x)}</b></div>`
       })}</div>
       <div class="xbar later"><label for="xlater"><b>${ahead ? `In ${ahead >= 60 ? Math.floor(ahead / 60) + ' hr ' : ''}${ahead % 60 ? (ahead % 60) + ' min' : ''}` : 'Now'}</b></label>${ahead > 0 && html`<button class="xb" id="xnow">Reset</button>`}</div>`,
     )

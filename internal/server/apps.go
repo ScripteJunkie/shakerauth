@@ -359,10 +359,10 @@ func isLog(l map[string]int) bool {
 
 func checkWidget(w *store.Widget) error {
 	switch {
-	case !slices.Contains([]string{"clock", "calendar", "weather", "note", "countdown", "progress", "status", "app", "moon", "tracker", "timer", "pet"}, w.Kind) || !slices.Contains([]string{"small", "medium"}, w.Size),
+	case !slices.Contains([]string{"clock", "calendar", "weather", "note", "countdown", "progress", "status", "app", "moon", "tracker", "timer"}, w.Kind) || !slices.Contains([]string{"small", "medium"}, w.Size),
 		!zoneRE.MatchString(w.Zone), utf8.RuneCountInString(w.Place) > 100, w.Lat < -90 || w.Lat > 90 || w.Lon < -180 || w.Lon > 180,
 		!slices.Contains([]string{"", "year", "month", "day"}, w.Span), !slices.Contains(widgetColors, w.Color), w.App < 0,
-		!styleRE.MatchString(w.Style), !fieldRE.MatchString(w.Stat) && w.Stat != "", len(w.Zones) > 4, slices.ContainsFunc(w.Zones, func(z string) bool { return !zoneRE.MatchString(z) }),
+		!styleRE.MatchString(w.Style), !fieldRE.MatchString(w.Stat) && w.Stat != "", len(w.Zones) > 4, len(w.Names) > 4, slices.ContainsFunc(w.Names, func(n string) bool { return utf8.RuneCountInString(n) > 100 }), slices.ContainsFunc(w.Zones, func(z string) bool { return !zoneRE.MatchString(z) }),
 		w.From != "" && !isDate(w.From), utf8.RuneCountInString(w.Unit) > 12, w.Goal < 0 || w.Goal > 1000, w.Minutes < 0 || w.Minutes > 1440, w.Ends < 0, w.Left < 0, !isLog(w.Log):
 		return bad("That widget isn't valid.")
 	case w.Kind == "weather" && w.Place == "":

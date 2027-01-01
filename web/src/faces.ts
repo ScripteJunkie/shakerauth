@@ -2,7 +2,7 @@ import { app } from './appwidget'
 import { head, live, plain, times } from './bits'
 import { clock } from './clocks'
 import { calendar, countdown, progress } from './days'
-import { note, pet, timer, tracker } from './doing'
+import { note, timer, tracker } from './doing'
 import { face } from './icons'
 import { moon, weather } from './skies'
 import { state } from './state'
@@ -76,7 +76,6 @@ export const styles: Record<Widget['kind'], [string, string][]> = {
     ['planets', 'Planets'],
     ['events', 'Events'],
   ],
-  pet: [['', 'Cat']],
   app: [['', 'Overview']],
 }
 
@@ -120,5 +119,5 @@ function status(w: Widget) {
 export function draw(w: Widget): [Html, string] {
   if (w.kind === 'weather') return weather(w)
   if (w.kind === 'app') return app(w)
-  return [{ clock, calendar, note, countdown, progress, status, moon, tracker, timer, pet }[w.kind](w), '']
+  return [{ clock, calendar, note, countdown, progress, status, moon, tracker, timer }[w.kind](w), '']
 }

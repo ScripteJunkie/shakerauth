@@ -91,7 +91,7 @@ const defaults: Look = {
   hideNames: false,
   clock: clockDefaults,
   rev: 0,
-  newTab: false,
+  newTab: true,
   hours: '',
   units: '',
   asked: false,

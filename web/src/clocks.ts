@@ -6,11 +6,21 @@ import { Html, html, raw } from './ui'
 
 export const cityOf = (zone: string) => zone.split('/').pop()!.replaceAll('_', ' ')
 export const worldly = ['America/New_York', 'Europe/London', 'Asia/Tokyo', 'Australia/Sydney']
+/** The cities of a world clock, with what each was called when it was chosen. */
+export const citiesOf = (w: Widget) => {
+  const l = (w.zones ?? []).map((zone, i) => ({ zone, name: w.names?.[i] || (zone ? cityOf(zone) : 'Local time') }))
+  // Always four.
+  for (const zone of worldly) if (l.length < 4 && !l.some(c => c.zone === zone)) l.push({ zone, name: cityOf(zone) })
+  return l
+}
+/** What a clock with a city of its own calls it. */
+export const cityName = (w: Widget) => w.place || cityOf(w.zone ?? '')
 /** What clocks there say now. */
-export const there = (zone?: string) => (zone ? new Date(new Date().toLocaleString('en-US', { timeZone: zone })) : new Date())
-export const ahead = (d: Date) => {
-  const h = Math.round((d.getTime() - Date.now()) / 1800000) / 2
-  return h ? `${Math.abs(h)} hr ${h > 0 ? 'ahead' : 'behind'}` : 'Same time'
+export const there = (zone?: string, now = new Date()) => (zone ? new Date(now.toLocaleString('en-US', { timeZone: zone })) : now)
+/** How far off a clock is from the one here: +4hr, −3hr. */
+export const ahead = (d: Date, now = new Date()) => {
+  const far = Math.round((d.getTime() - now.getTime()) / 900000) / 4
+  return far ? `${far > 0 ? '+' : '−'}${Math.abs(far)}hr` : 'Same time'
 }
 /** The hour as this device writes it, minutes, and AM or PM if it uses them. */
 const parts = (d: Date) => {
@@ -19,8 +29,21 @@ const parts = (d: Date) => {
   return { h: of('hour'), m: of('minute'), half: of('dayPeriod') }
 }
 const turn = (d: Date) => ({ h: ((d.getHours() % 12) + d.getMinutes() / 60) * 30, m: d.getMinutes() * 6 })
-const sec = raw('<g class="sec"><path d="M50 58V10"/></g>')
-const hand = (cls: string, to: number, angle: number) => html`<path class="${cls}" d="M50 50V${to}" transform="rotate(${angle} 50 50)"/>`
+/** A straight hand with round ends, the same width all the way. */
+const hand = (cls: string, top: number, wide: number, angle: number) =>
+  html`<path class="${cls}" stroke-width="${wide}" d="M50 50V${top + wide / 2}" transform="rotate(${angle} 50 50)"/>`
+/** The second hand: a fine line, a short thick tail, and a ring in the middle. */
+const sweep = raw(
+  '<g class="sec"><path d="M50 50V4.5"/><path class="tail" d="M50 50V56.5"/><circle class="pin" cx="50" cy="50" r="2.9"/><circle class="hole" cx="50" cy="50" r="1"/></g>',
+)
+/** Marks all the way round: how many, from where to where, and which to leave out. */
+const marks = (cls: string, n: number, from: number, to: number, skip: (i: number) => boolean = () => false) =>
+  html`<path class="${cls}" d="${times(n, i => {
+    if (skip(i)) return ''
+    const a = (i / n) * Math.PI * 2,
+      at = (r: number) => `${(50 + Math.sin(a) * r).toFixed(2)} ${(50 - Math.cos(a) * r).toFixed(2)}`
+    return `M${at(from)}L${at(to)}`
+  }).join('')}"/>`
 /** A point on a square with round corners, `i` twelfths of the way round. */
 const onSquare = (i: number, r: number, corner = 0.92) => {
   const a = (i * Math.PI) / 6,
@@ -31,19 +54,18 @@ const onSquare = (i: number, r: number, corner = 0.92) => {
 type Face = (d: Date, w: Widget) => Html
 const analog: Face = (d, w) => {
   const { h, m } = turn(d),
-    // The words go on whichever side has more room.
+    // The city goes on whichever side has more room.
     clear = (at: number) => Math.min(...[h, m].map(a => Math.abs(((a - at + 540) % 360) - 180))),
-    y = clear(180) >= clear(0) ? 75 : 31
-  return html`${times(60, i => html`<path class="${i % 5 ? 'min' : 'five'}" d="M50 3.5V${i % 5 ? 7 : 10.5}" transform="rotate(${i * 6} 50 50)"/>`)}
-    ${w.size === 'small' && html`<text x="50" y="${y}">${w.zone ? html`<tspan class="hot">${cityOf(w.zone)}</tspan>` : html`<tspan class="hot">${d.toLocaleDateString([], { weekday: 'short' })}</tspan> ${d.getDate()}`}</text>`}
-    ${hand('h', 27, h)}${hand('mi', 13, m)}${sec}<circle class="pin" cx="50" cy="50" r="2.4"/>`
+    y = clear(180) >= clear(0) ? 72 : 33
+  return html`${marks('fine', 180, 47.5, 45.3, i => !(i % 15))}${marks('fifth', 12, 47.5, 44.3)}${marks('hour', 12, 40.2, 36.4)}${w.size === 'small' && w.zone && html`<text class="dim" x="50" y="${y}">${cityName(w).slice(0, 14)}</text>`}
+    ${hand('h', 27, 3.3, h)}${hand('mi', 16.2, 3.3, m)}${sweep}`
 }
 const numerals: Face = d => {
   const { h, m } = turn(d)
   return html`${times(12, i => {
-    const [x, y] = onSquare(i, 40)
-    return html`<text class="num" x="${x.toFixed(1)}" y="${(y + 4.9).toFixed(1)}">${i || 12}</text>`
-  })}${hand('h fat', 32, h)}${hand('mi fat', 20, m)}${sec}<circle class="pin" cx="50" cy="50" r="2.4"/>`
+    const [x, y] = onSquare(i, 39.5)
+    return html`<text class="num" x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}">${i || 12}</text>`
+  })}${hand('h', 28, 3.3, h)}${hand('mi', 16, 3.3, m)}${sweep}`
 }
 const wedge = (r: number, wide: number, angle: number, cls: string) => {
   const a = (wide / 2) * (Math.PI / 180)
@@ -72,7 +94,7 @@ function dial(w: Widget, face: Face, extra: Html | string = '') {
   if (w.size === 'small') return drawn
   return beside(
     drawn,
-    html`<b class="t hot cut">${w.zone ? cityOf(w.zone) : d.toLocaleDateString([], { weekday: 'long' })}</b>`,
+    html`<b class="t hot cut">${w.zone ? cityName(w) : d.toLocaleDateString([], { weekday: 'long' })}</b>`,
     html`<div class="huge">${h}:${m}</div>`,
     html`<span class="m cut">${half && half + ', '}${w.zone ? ahead(d) : d.toLocaleDateString([], { month: 'long', day: 'numeric' })}</span>`,
   )
@@ -82,7 +104,7 @@ function digital(w: Widget) {
   const d = there(w.zone),
     { h, m, half } = parts(d)
   if (w.size === 'small') return html`<div class="stack"><span>${pad(Number(h))}</span><span class="hot">${m}</span></div>`
-  return html`${head(w.zone ? cityOf(w.zone) : d.toLocaleDateString([], { weekday: 'long' }), `${w.zone ? ahead(d) : d.toLocaleDateString([], { month: 'long', day: 'numeric' })}`)}
+  return html`${head(w.zone ? cityName(w) : d.toLocaleDateString([], { weekday: 'long' }), `${w.zone ? ahead(d) : d.toLocaleDateString([], { month: 'long', day: 'numeric' })}`)}
     <div class="huge vast">${h}:${m}${half && html`<small>${half}</small>`}</div><div class="hours">${times(24, i => html`<i class="${i === d.getHours() ? 'now' : i < d.getHours() ? 'on' : ''}"></i>`)}</div>`
 }
 const still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -179,13 +201,16 @@ function words(w: Widget) {
   return html`<div class="letters" role="img" aria-label="${timeOf(d)}">${letters.flatMap((row, y) => [...row].map((c, x) => html`<i class="${lit.some(([r, a, b]) => r === y && x >= a && x < b) && 'on'}">${c}</i>`))}</div>`
 }
 
+/** How far off a city is, after the day if it's another one there. */
+const apart = (d: Date) => (d.getDay() === new Date().getDay() ? '' : d.toLocaleDateString([], { weekday: 'short' }) + ', ') + ahead(d)
 function world(w: Widget) {
-  const small = w.size === 'small'
-  return html`<div class="world">${(w.zones?.length ? w.zones : worldly).map(z => {
-    const d = there(z),
+  const small = w.size === 'small',
+    l = citiesOf(w)
+  return html`<div class="world">${l.map(({ zone, name }) => {
+    const d = there(zone),
       { h, m } = turn(d),
       day = d.getHours() >= 6 && d.getHours() < 18
-    return html`<div class="${day ? 'light' : 'dark'}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="plate" cx="50" cy="50" r="50"/>${times(12, i => html`<path class="min" d="M50 6V${i % 3 ? 11 : 16}" transform="rotate(${i * 30} 50 50)"/>`)}${hand('h', 26, h)}${hand('mi', 14, m)}</svg><b class="cut">${z ? cityOf(z) : 'Local'}</b>${!small && html`<span class="m">${timeOf(d)}</span>`}</div>`
+    return html`<div class="${day ? 'light' : 'dark'}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="plate" cx="50" cy="50" r="50"/>${!small && marks('fine', 60, 45.5, 42.5, i => !(i % 5))}${marks('hour', 12, 45.5, 38.5, i => !(i % 3))}${marks('quarter', 4, 45.5, 36.5)}${hand('h', 26, 5, h)}${hand('mi', 15, 5, m)}${sweep}</svg><b class="cut">${name}</b>${!small && html`<span class="at num">${timeOf(d)}</span><span class="m cut">${apart(d)}</span>`}</div>`
   })}</div>`
 }
 

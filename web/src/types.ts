@@ -64,7 +64,7 @@ export interface Me {
 }
 
 export interface Widget {
-  kind: 'clock' | 'calendar' | 'weather' | 'note' | 'countdown' | 'progress' | 'status' | 'app' | 'moon' | 'tracker' | 'timer' | 'pet'
+  kind: 'clock' | 'calendar' | 'weather' | 'note' | 'countdown' | 'progress' | 'status' | 'app' | 'moon' | 'tracker' | 'timer'
   size: 'small' | 'medium'
   /** Clock: a time zone, or nothing for this device's. */
   zone?: string
@@ -86,6 +86,7 @@ export interface Widget {
   style?: string
   /** World clock: its cities. */
   zones?: string[]
+  names?: string[]
   /** Countdown: the day it was made. */
   from?: string
   /** Tracker: what's counted, how many a day, and how many on each date. */

@@ -54,7 +54,7 @@ func (s *Server) state(r *http.Request, w http.ResponseWriter) (any, error) {
 		out["last"] = last
 	}
 	if err == nil {
-		layout, err := s.db.Layout(u.ID)
+		layout, err := s.db.Layout(u)
 		if err != nil {
 			return nil, err
 		}
